@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wonderly Quest</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f8f5ff;color:#30264a}
+header{text-align:center;padding:25px;background:#7254a5;color:white}
+header h1{margin:0}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:white}
+nav button,button{border:0;border-radius:12px;padding:12px;background:#7956ad;color:white;font-weight:bold}
+nav button{white-space:nowrap}
+main{max-width:700px;margin:auto;padding:16px}
+.page{display:none}
+.page.active{display:block}
+.card{background:white;padding:20px;border-radius:18px;margin:14px 0;box-shadow:0 3px 14px #ddd}
+h2{color:#69499a}
+.option{display:block;width:100%;margin:9px 0;background:#eee8f7;color:#30264a;text-align:left}
+input{width:100%;padding:13px;border:1px solid #ccc;border-radius:10px;margin:10px 0}
+.small{color:#777;font-size:14px}
+#feedback{font-weight:bold;margin:12px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Wonderly Quest ✨</h1>
+<p>Your little world of daily adventures</p>
+</header>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('daily')">Daily Quest</button>
+<button onclick="show('quiz')">Quiz World</button>
+<button onclick="show('brain')">Brain Games</button>
+<button onclick="show('mood')">Mood</button>
+<button onclick="show('surprise')">Surprise</button>
+<button onclick="show('progress')">Progress</button>
+</nav>
+
+<main>
+<section id="home" class="page active">
+<div class="card">
+<h2>Welcome to Wonderly Quest!</h2>
+<p>Explore, learn, solve and collect points.</p>
+<p id="welcome"></p>
+<button onclick="show('daily')">Start Today's Quest →</button>
+</div>
+<div class="card">
+<h2>🏆 Your Progress</h2>
+<p id="homeScore">0 points</p>
+</div>
+</section>
+
+<section id="daily" class="page">
+<div class="card">
+<h2>🌟 Daily Quest</h2>
+<p>Complete 10 questions every day!</p>
+<p id="dailyCount">Question 1 of 10</p>
+<div id="dailyQuestion"></div>
+<div id="feedback"></div>
+<button onclick="nextDaily()">Next Question →</button>
+</div>
+</section>
+
+<section id="quiz" class="page">
+<div class="card">
+<h2>🧠 Quiz World</h2>
+<p>Try more questions and earn points!</p>
+<div id="quizQuestion"></div>
+<div id="quizFeedback"></div>
+<button onclick="newQuiz()">Next Question</button>
+</div>
+</section>
+
+<section id="brain" class="page">
+<div class="card">
+<h2>🔍 Brain Games</h2>
+<p id="riddle"></p>
+<input id="brainAnswer" placeholder="Type your answer">
+<button onclick="checkBrain()">Check Answer</button>
+<p id="brainFeedback"></p>
+<button onclick="newBrain()">Next Riddle</button>
+</div>
+</section>
+
+<section id="mood" class="page">
+<div class="card">
+<h2>☁️ Mood Explorer</h2>
+<h3>How are you feeling today?</h3>
+<button onclick="chooseMood('Happy 😊')">Happy</button>
+<button onclick="chooseMood('Sad 🥺')">Sad</button>
+<button onclick="chooseMood('Bored 😴')">Bored</button>
+<button onclick="chooseMood('Curious 🔍')">Curious</button>
+<p id="moodResult">Choose your mood.</p>
+</div>
+</section>
+
+<section id="surprise" class="page">
+<div class="card">
+<h2>🎁 Daily Surprise</h2>
+<p>Tap below to discover today's surprise!</p>
+<button onclick="dailySurprise()">Reveal Surprise</button>
+<h3 id="surpriseResult"></h3>
+</div>
+</section>
+
+<section id="progress" class="page">
+<div class="card">
+<h2>🏆 Player Progress</h2>
+<h3 id="score">0 Points</h3>
+<p id="level">Level 1</p>
+<p id="completed">Daily questions completed: 0</p>
+</div>
+</section>
+</main>
+
+<script>
+const questions=[
+{q:"Which planet is called the Red Planet?",a:["Mars","Venus","Jupiter"],c:0},
+{q:"How many days are there in a week?",a:["5","7","10"],c:1},
+{q:"Which animal is known as the King of the Jungle?",a:["Tiger","Lion","Elephant"],c:1},
+{q:"What is the capital of India?",a:["Chennai","Mumbai","New Delhi"],c:2},
+{q:"How many sides does a triangle have?",a:["3","4","5"],c:0},
+{q:"Which is the largest ocean?",a:["Pacific","Indian","Arctic"],c:0},
+{q:"Which gas do plants absorb?",a:["Oxygen","Carbon dioxide","Nitrogen"],c:1},
+{q:"How many months are in a year?",a:["10","11","12"],c:2},
+{q:"Which is the fastest land animal?",a:["Cheetah","Horse","Lion"],c:0},
+{q:"What is 9 × 8?",a:["64","72","81"],c:1},
+{q:"Which star is closest to Earth?",a:["Sirius","Sun","Polaris"],c:1},
+{q:"Which organ helps us breathe?",a:["Heart","Lungs","Stomach"],c:1},
+{q:"What is the opposite of ancient?",a:["Modern","Old","Past"],c:0},
+{q:"Which shape has four equal sides?",a:["Circle","Square","Triangle"],c:1},
+{q:"How many colours are in a rainbow?",a:["5","6","7"],c:2},
+{q:"Which bird can mimic human speech?",a:["Parrot","Eagle","Owl"],c:0},
+{q:"What is the boiling point of water in Celsius?",a:["50","100","150"],c:1},
+{q:"Which is the smallest prime number?",a:["1","2","3"],c:1},
+{q:"Which language is used to style web pages?",a:["HTML","CSS","SQL"],c:1},
+{q:"What is 100 divided by 4?",a:["20","25","40"],c:1}
+];
+
+const riddles=[
+{q:"What has hands but cannot clap?",a:"clock"},
+{q:"What has keys but opens no locks?",a:"piano"},
+{q:"What gets wetter as it dries?",a:"towel"},
+{q:"What has a face and two hands but no arms?",a:"clock"},
+{q:"What has many teeth but cannot bite?",a:"comb"}
+];
+
+let points=Number(localStorage.getItem("wqPoints")||0);
+let dailyIndex=0, dailySet=[], quizIndex=0, riddleIndex=0;
+let dailyDate=new Date().toDateString();
+let savedDate=localStorage.getItem("wqDate");
+let completed=Number(localStorage.getItem("wqCompleted")||0);
+
+if(savedDate!==dailyDate){
+dailyIndex=0;
+localStorage.setItem("wqDate",dailyDate);
+localStorage.setItem("wqDaily", "0");
+}
+dailyIndex=Number(localStorage.getItem("wqDaily")||0);
+dailySet=[...questions].sort(()=>Math.random()-.5).slice(0,10);
+
+function show(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+update();
+}
+function update(){
+document.getElementById("score").textContent=points+" Points";
+document.getElementById("homeScore").textContent=points+" Points";
+document.getElementById("level").textContent="Level "+(Math.floor(points/50)+1);
+document.getElementById("completed").textContent="Daily questions completed: "+completed;
+document.getElementById("welcome").textContent="You have "+points+" points. Keep exploring!";
+}
+function savePoints(n){
+points+=n;
+localStorage.setItem("wqPoints",points);
+update();
+}
+function drawDaily(){
+let area=document.getElementById("dailyQuestion");
+if(dailyIndex>=10){
+area.innerHTML="<h3>🎉 Daily Quest completed!</h3><p>Come back tomorrow for a new challenge.</p>";
+document.getElementById("dailyCount").textContent="10 of 10 completed";
+return;
+}
+let q=dailySet[dailyIndex];
+document.getElementById("dailyCount").textContent="Question "+(dailyIndex+1)+" of 10";
+area.innerHTML="<h3>"+q.q+"</h3>"+q.a.map((a,i)=>'<button class="option" onclick="answerDaily('+i+')">'+a+'</button>').join("");
+}
+function answerDaily(i){
+let q=dailySet[dailyIndex];
+let f=document.getElementById("feedback");
+if(i===q.c){f.textContent="Correct! +10 points 🎉";savePoints(10);}
+else{f.textContent="Good try! Correct answer: "+q.a[q.c];}
+document.querySelectorAll("#dailyQuestion button").forEach(b=>b.disabled=true);
+completed++;
+localStorage.setItem("wqCompleted",completed);
+}
+function nextDaily(){
+if(dailyIndex>=10)return;
+if(document.querySelectorAll("#dailyQuestion button:not(:disabled)").length===3){
+document.getElementById("feedback").textContent="Choose an answer first!";
+return;
+}
+dailyIndex++;
+localStorage.setItem("wqDaily",dailyIndex);
+document.getElementById("feedback").textContent="";
+drawDaily();
+}
+function drawQuiz(){
+let q=questions[quizIndex];
+document.getElementById("quizQuestion").innerHTML="<h3>"+q.q+"</h3>"+q.a.map((a,i)=>'<button class="option" onclick="answerQuiz('+i+')">'+a+'</button>').join("");
+}
+function answerQuiz(i){
+let q=questions[quizIndex];
+document.getElementById("quizFeedback").textContent=i===q.c?"Correct! +5 points":"Correct answer: "+q.a[q.c];
+if(i===q.c)savePoints(5);
+document.querySelectorAll("#quizQuestion button").forEach(b=>b.disabled=true);
+}
+function newQuiz(){
+quizIndex=(quizIndex+1)%questions.length;
+document.getElementById("quizFeedback").textContent="";
+drawQuiz();
+}
+function newBrain(){
+riddleIndex=(riddleIndex+1)%riddles.length;
+document.getElementById("riddle").textContent=riddles[riddleIndex].q;
+document.getElementById("brainAnswer").value="";
+document.getElementById("brainFeedback").textContent="";
+}
+function checkBrain(){
+let answer=document.getElementById("brainAnswer").value.trim().toLowerCase();
+if(answer===riddles[riddleIndex].a){
+document.getElementById("brainFeedback").textContent="Correct! +10 points 🎉";
+savePoints(10);
+}else{
+document.getElementById("brainFeedback").textContent="Try again!";
+}
+}
+function chooseMood(m){
+document.getElementById("moodResult").textContent="Your mood: "+m+" — take a little moment for yourself today.";
+}
+function dailySurprise(){
+let surprises=["You are capable of learning something new today!","Your curiosity is your superpower!","Try one new thing today!","A little progress is still progress!","Today is a fresh adventure!"];
+let key="wqSurprise"+new Date().toDateString();
+let value=localStorage.getItem(key);
+if(!value){value=surprises[Math.floor(Math.random()*surprises.length)];localStorage.setItem(key,value);}
+document.getElementById("surpriseResult").textContent=value;
+}
+drawDaily();
+drawQuiz();
+newBrain();
+update();
+</script>
+</body>
+</html>
