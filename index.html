@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wonderly — Discover Something Different</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;
+  background:#fff;
+  color:#202020;
+  line-height:1.6;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:22px 7%;
+  border-bottom:1px solid #eee;
+}
+.logo{font-size:25px;font-weight:800;letter-spacing:-1px}
+.logo span{color:#a18bdb}
+nav a{
+  color:#555;text-decoration:none;
+  margin-left:18px;font-size:13px;
+}
+.hero{
+  text-align:center;padding:85px 20px 65px;
+  background:#faf9ff;
+}
+.tag{
+  font-size:11px;letter-spacing:3px;
+  color:#9179c5;font-weight:bold;
+}
+.hero h1{
+  font-size:clamp(42px,9vw,75px);
+  letter-spacing:-4px;margin:15px 0;
+}
+.hero p{color:#777;max-width:440px;margin:auto}
+.btn{
+  border:0;background:#24212d;color:white;
+  padding:13px 24px;border-radius:30px;
+  margin-top:25px;cursor:pointer;font-size:14px;
+}
+.btn:hover{background:#8067b5}
+section{padding:55px 7%}
+.section-title{text-align:center;margin-bottom:30px}
+.section-title h2{font-size:28px}
+.section-title p{color:#888;font-size:14px}
+.grid{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:18px;max-width:850px;margin:auto;
+}
+.card{
+  border:1px solid #eee;border-radius:18px;
+  padding:25px;background:white;
+  min-height:185px;
+}
+.card .symbol{font-size:27px}
+.card h3{margin:12px 0 5px;font-size:19px}
+.card p{font-size:13px;color:#888}
+.card button{
+  margin-top:17px;background:#f2eff9;
+  color:#6d56a1;border:0;border-radius:20px;
+  padding:9px 16px;cursor:pointer;
+}
+.result{
+  background:#faf9ff;padding:18px;
+  border-radius:12px;margin-top:15px;
+  color:#594b76;font-size:14px;
+  min-height:48px;
+}
+.moods{
+  display:flex;flex-wrap:wrap;gap:9px;margin-top:15px
+}
+.moods button{
+  padding:10px 14px;border:1px solid #eee;
+  background:white;border-radius:25px;cursor:pointer;
+}
+.moods button:focus{background:#eee8fa}
+footer{
+  text-align:center;padding:30px;
+  border-top:1px solid #eee;color:#999;font-size:12px;
+}
+@media(max-width:600px){
+  nav a{margin-left:9px;font-size:11px}
+  .grid{grid-template-columns:1fr}
+  .hero{padding:65px 18px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">wonderly<span>✦</span></div>
+  <nav>
+    <a href="#discover">Discover</a>
+    <a href="#explore">Explore</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <div class="tag">A LITTLE SPACE FOR BIG CURIOSITY</div>
+  <h1>Wonder begins<br>with you.</h1>
+  <p>Discover surprises, explore your mood, challenge your mind and find inspiration.</p>
+  <button class="btn" onclick="document.getElementById('discover').scrollIntoView({behavior:'smooth'})">
+    Explore Wonderly →
+  </button>
+</div>
+
+<section id="discover">
+  <div class="section-title">
+    <h2>Your daily discovery</h2>
+    <p>Something different is waiting for you.</p>
+  </div>
+  <div class="card">
+    <div class="symbol">✧</div>
+    <h3>Daily Surprise</h3>
+    <p id="daily">Tap below to discover something wonderful.</p>
+    <button onclick="surprise()">Reveal surprise</button>
+  </div>
+</section>
+
+<section id="explore">
+  <div class="section-title">
+    <h2>Explore your world</h2>
+    <p>Choose a corner and see what you find.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="symbol">☁️</div>
+      <h3>Mood Explorer</h3>
+      <p>How are you feeling today?</p>
+      <div class="moods">
+        <button onclick="mood('Happy')">Happy</button>
+        <button onclick="mood('Sad')">Sad</button>
+        <button onclick="mood('Bored')">Bored</button>
+        <button onclick="mood('Curious')">Curious</button>
+      </div>
+      <div class="result" id="moodResult">Choose your mood.</div>
+    </div>
+
+    <div class="card">
+      <div class="symbol">🧩</div>
+      <h3>Brain Corner</h3>
+      <p>Can you solve today's riddle?</p>
+      <div class="result" id="riddle">What has keys but cannot open locks?</div>
+      <button onclick="answer()">Reveal answer</button>
+    </div>
+
+    <div class="card">
+      <div class="symbol">✍️</div>
+      <h3>Creative Corner</h3>
+      <p>Let your imagination take over.</p>
+      <div class="result" id="idea">Tap for a creative challenge.</div>
+      <button onclick="creative()">Get an idea</button>
+    </div>
+
+    <div class="card">
+      <div class="symbol">♡</div>
+      <h3>Share the Wonder</h3>
+      <p>Share this little discovery space.</p>
+      <button onclick="shareSite()">Share Wonderly</button>
+      <div class="result" id="shareResult">Spread a little curiosity.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="logo">wonderly<span>✦</span></div>
+  <p>Made with curiosity and creativity.</p>
+  <p>© 2026 Wonderly</p>
+</footer>
+
+<script>
+const surprises = [
+ "Octopuses have three hearts!",
+ "Honey can stay preserved for thousands of years.",
+ "A group of flamingos is called a flamboyance.",
+ "Bananas are botanically classified as berries.",
+ "The Moon moves slowly away from Earth.",
+ "Some turtles can breathe through their rear end."
+];
+
+const ideas = [
+ "Write a story using only 50 words.",
+ "Invent a brand-new festival.",
+ "Draw your dream imaginary world.",
+ "Create a new word and give it a meaning.",
+ "Imagine a city built in the clouds.",
+ "Design a product that solves a tiny problem."
+];
+
+function surprise(){
+ document.getElementById("daily").textContent =
+ surprises[Math.floor(Math.random()*surprises.length)];
+}
+
+function mood(value){
+ const messages = {
+  Happy:"Keep spreading your sunshine!",
+  Sad:"Take things gently. Small moments matter.",
+  Bored:"Try something new and unexpected!",
+  Curious:"Follow that curiosity and discover something!"
+ };
+ document.getElementById("moodResult").textContent=messages[value];
+}
+
+function answer(){
+ document.getElementById("riddle").textContent=
+ "A piano! 🎹";
+}
+
+function creative(){
+ document.getElementById("idea").textContent=
+ ideas[Math.floor(Math.random()*ideas.length)];
+}
+
+function shareSite(){
+ if(navigator.share){
+  navigator.share({
+   title:"Wonderly",
+   text:"Discover something different!",
+   url:location.href
+  });
+ }else{
+  document.getElementById("shareResult").textContent=
+  "Copy the website link from your browser and share it!";
+ }
+}
+</script>
+
+</body>
+</html>
